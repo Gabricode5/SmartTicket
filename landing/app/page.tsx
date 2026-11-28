@@ -9,7 +9,7 @@ import { BRAND_NAME } from "@/lib/brand"
 import { cn } from "@/lib/utils"
 import {
     MessageSquare, BookOpen, Users, BarChart2, Activity, ShieldCheck,
-    Lock, Headset, FileText, Paperclip, Menu, X,
+    Lock, Headset, Headphones, Menu, X,
 } from "lucide-react"
 
 const DEMO_MAILTO = "mailto:contact@tiqia.fr?subject=Demande%20de%20d%C3%A9mo"
@@ -18,7 +18,19 @@ const ICON = { className: "h-[18px] w-[18px] text-[var(--l-ink-3)]", strokeWidth
 const FEATURE_ICONS = [MessageSquare, BookOpen, Users, BarChart2, Activity, ShieldCheck]
 const ENTERPRISE_ICONS = [Lock, Users, Headset]
 
-const TICKET_ID = "4821"
+function Bubble({ side, tone, meta, children }: { side: "left" | "right"; tone: "customer" | "ai" | "agent"; meta: string; children: React.ReactNode }) {
+    const surface = {
+        customer: "bg-[var(--l-ink-1)] text-white",
+        ai: "bg-[var(--l-card)] border border-[var(--l-line)] text-[var(--l-ink-1)]",
+        agent: "bg-[var(--l-raised)] text-[var(--l-ink-1)]",
+    }[tone]
+    return (
+        <div className={`flex flex-col ${side === "right" ? "items-end" : "items-start"}`}>
+            <p className={`max-w-[85%] sm:max-w-[400px] rounded-[12px] px-4 py-3 text-[14px] leading-[22px] ${surface}`}>{children}</p>
+            <span className="mt-1 px-1 l-mono text-[11px] text-[var(--l-ink-3)]">{meta}</span>
+        </div>
+    )
+}
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-bg)]"
 const btnBase = `inline-flex items-center justify-center whitespace-nowrap rounded-[8px] font-medium transition-[background-color,border-color,color,transform] duration-150 ease-[var(--l-ease)] active:scale-[0.98] ${focusRing}`
@@ -136,66 +148,38 @@ export default function LandingPage() {
                         </div>
                     </div>
 
-                    {/* Aperçu produit : une réponse sourcée, puis le transfert au SAV */}
+                    {/* Aperçu fidèle au chat réel (app/(chat)/ai-assistant) : session transférée,
+                        l'agent SAV a répondu. Pas d'élément que le produit n'affiche pas. */}
                     <div className="l-rise [animation-delay:60ms]" aria-hidden="true">
                         <div className="rounded-[16px] bg-[var(--l-card)] border border-[var(--l-line)] shadow-[0_8px_24px_rgba(10,24,50,0.06)] overflow-hidden">
-                            <div className="h-12 px-5 flex items-center justify-between border-b border-[var(--l-line)]">
-                                <span className="text-[13px] font-medium text-[var(--l-ink-1)]">{h.previewTitle}</span>
-                                <span className="l-mono text-[12px] text-[var(--l-ink-3)]">#T-{TICKET_ID}</span>
+                            <div className="h-16 px-5 flex items-center gap-3 border-b border-[var(--l-line)]">
+                                <span className="h-9 w-9 shrink-0 rounded-full bg-[var(--l-raised)] text-[12px] font-medium text-[var(--l-ink-2)] flex items-center justify-center">ML</span>
+                                <div>
+                                    <p className="text-[14px] font-medium text-[var(--l-ink-1)]">
+                                        {h.previewCustomer} <span className="l-mono ml-1 text-[12px] font-normal text-[var(--l-ink-3)]">{h.previewSession}</span>
+                                    </p>
+                                    <p className="mt-0.5 flex items-center gap-2 text-[12px] text-[var(--l-ink-2)]">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
+                                        {h.previewStatus}
+                                    </p>
+                                </div>
                             </div>
-                            <div className="p-6 space-y-4">
-                                <div className="flex justify-end">
-                                    <p className="max-w-[320px] rounded-[12px] bg-[var(--l-ink-1)] text-white text-[14px] leading-[22px] px-4 py-3">
-                                        {h.previewQuestion}
-                                    </p>
-                                </div>
-                                <div className="flex items-start gap-3">
-                                    <div className="h-8 w-8 shrink-0 rounded-[8px] bg-[var(--l-raised)] flex items-center justify-center">
-                                        <Image src="/logo-T.png" alt="" width={16} height={16} className="h-4 w-auto" />
-                                    </div>
-                                    <div className="max-w-[420px]">
-                                        <p className="rounded-[12px] bg-[var(--l-bg)] border border-[var(--l-line)] text-[14px] leading-[22px] text-[var(--l-ink-1)] px-4 py-3">
-                                            {h.previewAnswer}
-                                        </p>
-                                        <p className="mt-2 flex items-center gap-2 text-brand">
-                                            <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
-                                            <span className="l-mono text-[12px]">{h.previewSource}</span>
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex justify-end">
-                                    <p className="max-w-[320px] rounded-[12px] bg-[var(--l-ink-1)] text-white text-[14px] leading-[22px] px-4 py-3">
-                                        {h.previewFollowUp}
-                                    </p>
-                                </div>
 
-                                {/* Le ticket transféré */}
-                                <div className="relative flex rounded-[12px] border border-[var(--l-line)] bg-[var(--l-card)]">
-                                    <div className="hidden sm:flex w-[92px] shrink-0 bg-[var(--l-raised)] rounded-l-[11px] px-4 py-4 flex-col gap-1">
-                                        <span className="text-[12px] text-[var(--l-ink-3)]">Ticket</span>
-                                        <span className="l-mono text-[14px] text-[var(--l-ink-1)]">#{TICKET_ID}</span>
-                                    </div>
-                                    <span className="hidden sm:block absolute left-[86px] -top-[7px] h-3 w-3 rounded-full bg-[var(--l-card)] border border-[var(--l-line)] [clip-path:inset(50%_0_0_0)]" />
-                                    <span className="hidden sm:block absolute left-[86px] -bottom-[7px] h-3 w-3 rounded-full bg-[var(--l-card)] border border-[var(--l-line)] [clip-path:inset(0_0_50%_0)]" />
-                                    <div className="flex-1 min-w-0 sm:border-l border-dashed border-[rgba(10,24,50,0.16)] px-5 py-4">
-                                        <div className="flex items-center justify-between gap-4">
-                                            <span className="text-[12px] text-[var(--l-ink-3)]">{h.handoffLabel}</span>
-                                            <span className="flex items-center gap-2 text-[12px] text-[var(--l-ink-2)]">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
-                                                {h.handoffStatus}
-                                            </span>
-                                        </div>
-                                        <div className="mt-3 flex items-center gap-3">
-                                            <span className="h-7 w-7 shrink-0 rounded-full bg-[var(--l-raised)] text-[11px] font-medium text-[var(--l-ink-2)] flex items-center justify-center">CM</span>
-                                            <div className="min-w-0">
-                                                <p className="text-[14px] font-medium text-[var(--l-ink-1)]">{h.handoffAgent}</p>
-                                                <p className="text-[13px] text-[var(--l-ink-2)]">{h.handoffReason}</p>
-                                            </div>
-                                        </div>
-                                        <p className="mt-3 flex items-center gap-2 text-[var(--l-ink-3)]">
-                                            <Paperclip className="h-3.5 w-3.5" strokeWidth={1.5} />
-                                            <span className="l-mono text-[12px]">{h.handoffContext}</span>
-                                        </p>
+                            <div className="bg-[var(--l-bg)] px-6 py-6 space-y-5">
+                                <Bubble side="right" tone="customer" meta={`${h.previewCustomer} · 14:32`}>{h.previewQuestion}</Bubble>
+                                <Bubble side="left" tone="ai" meta={`${h.previewAiLabel} · 14:32`}>{h.previewAnswer}</Bubble>
+                                <Bubble side="right" tone="customer" meta={`${h.previewCustomer} · 14:34`}>{h.previewFollowUp}</Bubble>
+                                <Bubble side="left" tone="agent" meta={`${h.previewAgentLabel} · 14:41`}>{h.previewAgentReply}</Bubble>
+                            </div>
+
+                            <div className="border-t border-[var(--l-line)]">
+                                <p className="px-5 py-3 flex items-center gap-2 text-[13px] text-[var(--l-ink-2)] border-b border-[var(--l-line)]">
+                                    <Headphones className="h-4 w-4 text-[var(--l-ink-3)]" strokeWidth={1.5} />
+                                    {h.previewBanner}
+                                </p>
+                                <div className="p-4">
+                                    <div className="h-11 rounded-[10px] border border-[var(--l-line)] bg-[var(--l-bg)] px-4 flex items-center text-[14px] text-[var(--l-ink-3)]">
+                                        {h.previewPlaceholder}
                                     </div>
                                 </div>
                             </div>
