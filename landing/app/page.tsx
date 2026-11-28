@@ -3,169 +3,217 @@
 import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { LanguageToggle } from "@/components/LanguageToggle"
 import { useLocale } from "@/lib/i18n/LocaleContext"
+import type { Locale } from "@/lib/i18n/translations"
 import { BRAND_NAME } from "@/lib/brand"
+import { cn } from "@/lib/utils"
 import {
-    MessageSquare, Zap, BookOpen, BarChart2, ArrowRight,
-    ShieldCheck, Users, Activity, Building2,
-    Lock, TrendingUp, Headset, Menu, X,
+    MessageSquare, BookOpen, Users, BarChart2, Activity, ShieldCheck,
+    Lock, Headset, FileText, Paperclip, Menu, X,
 } from "lucide-react"
 
-const FEATURE_ICONS = [
-    <MessageSquare key="assistant" className="h-5 w-5 text-brand" />,
-    <BookOpen key="rag" className="h-5 w-5 text-brand" />,
-    <Users key="escalation" className="h-5 w-5 text-emerald-600" />,
-    <BarChart2 key="analytics" className="h-5 w-5 text-amber-600" />,
-    <Activity key="monitoring" className="h-5 w-5 text-brand" />,
-    <ShieldCheck key="security" className="h-5 w-5 text-slate-600" />,
-]
-const FEATURE_BG = ["bg-brand/10", "bg-brand/10", "bg-emerald-50", "bg-amber-50", "bg-brand/10", "bg-slate-100"]
+const DEMO_MAILTO = "mailto:contact@tiqia.fr?subject=Demande%20de%20d%C3%A9mo"
 
-const STEP_COLORS = [
-    "text-brand bg-brand/10 border-brand/20",
-    "text-brand bg-brand/10 border-brand/20",
-    "text-emerald-600 bg-emerald-50 border-emerald-100",
+const ICON = { className: "h-[18px] w-[18px] text-[var(--l-ink-3)]", strokeWidth: 1.5 }
+const FEATURE_ICONS = [MessageSquare, BookOpen, Users, BarChart2, Activity, ShieldCheck]
+const ENTERPRISE_ICONS = [Lock, Users, Headset]
+
+const TICKET_ID = "4821"
+
+const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-bg)]"
+const btnBase = `inline-flex items-center justify-center whitespace-nowrap rounded-[8px] font-medium transition-[background-color,border-color,color,transform] duration-150 ease-[var(--l-ease)] active:scale-[0.98] ${focusRing}`
+const btnPrimary = `${btnBase} bg-brand text-white hover:bg-[var(--l-brand-hover)]`
+const btnSecondary = `${btnBase} bg-[var(--l-card)] text-[var(--l-ink-1)] border border-[var(--l-line)] hover:bg-[var(--l-raised)]`
+const navLink = "text-[var(--l-ink-2)] hover:text-[var(--l-ink-1)] transition-colors duration-150"
+
+const LOCALES: { value: Locale; short: string; label: string }[] = [
+    { value: "fr", short: "FR", label: "Français" },
+    { value: "en", short: "EN", label: "English" },
 ]
 
-const ENTERPRISE_ICONS = [
-    <Lock key="security" className="h-5 w-5 text-brand" />,
-    <TrendingUp key="scale" className="h-5 w-5 text-brand" />,
-    <Users key="teams" className="h-5 w-5 text-emerald-600" />,
-    <Headset key="support" className="h-5 w-5 text-amber-600" />,
-]
-const ENTERPRISE_BG = ["bg-brand/10", "bg-brand/10", "bg-emerald-50", "bg-amber-50"]
+function LocaleSwitch({ className }: { className?: string }) {
+    const { locale, setLocale } = useLocale()
+    return (
+        <div className={cn("items-center gap-1 text-[13px]", className)}>
+            {LOCALES.map(({ value, short, label }) => (
+                <button
+                    key={value}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={locale === value}
+                    onClick={() => setLocale(value)}
+                    className={cn(
+                        "h-8 px-2 rounded-[6px] transition-colors duration-150",
+                        focusRing,
+                        locale === value
+                            ? "text-[var(--l-ink-1)] font-medium"
+                            : "text-[var(--l-ink-3)] hover:text-[var(--l-ink-1)]"
+                    )}
+                >
+                    {short}
+                </button>
+            ))}
+        </div>
+    )
+}
 
 export default function LandingPage() {
     const { messages: t } = useLocale()
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-    return (
-        <div className="force-light min-h-screen bg-white flex flex-col">
+    const h = t.landing.hero
+    const anchors = [
+        { href: "#features", label: t.landing.nav.features },
+        { href: "#how", label: t.landing.nav.how },
+        { href: "#entreprises", label: t.landing.nav.entreprises },
+    ]
 
-            {/* ── Navbar ── */}
-            <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur-sm">
-                <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <Link href="/" className="flex items-center">
-                        <Image src="/logo-Tiqia-noir.png" alt={BRAND_NAME} width={77} height={32} className="h-8 w-auto" priority />
+    return (
+        <div className="landing force-light min-h-screen flex flex-col">
+
+            {/* Navigation */}
+            <header className="sticky top-0 z-50 border-b border-[var(--l-line)] bg-[var(--l-bg)]/90 backdrop-blur-sm">
+                <div className="max-w-[1200px] mx-auto px-6 md:px-8 h-16 flex items-center justify-between gap-6">
+                    <Link href="/" className={`rounded-[6px] ${focusRing}`}>
+                        <Image src="/logo-Tiqia-noir.png" alt={BRAND_NAME} width={77} height={32} className="h-7 w-auto" priority />
                     </Link>
-                    <nav className="hidden md:flex items-center gap-8 text-sm text-slate-600">
-                        <a href="#features" className="hover:text-brand transition-colors">{t.landing.nav.features}</a>
-                        <a href="#how" className="hover:text-brand transition-colors">{t.landing.nav.how}</a>
-                        <a href="#entreprises" className="hover:text-brand transition-colors">{t.landing.nav.entreprises}</a>
+                    <nav className="hidden md:flex items-center gap-8 text-[14px]">
+                        {anchors.map((a) => (
+                            <a key={a.href} href={a.href} className={navLink}>{a.label}</a>
+                        ))}
                     </nav>
                     <div className="flex items-center gap-3">
-                        {/* Nav ancre + langue vivent uniquement ici (md+) ou dans le tiroir mobile
-                            ci-dessous — jamais les deux en même temps. */}
-                        <LanguageToggle className="hidden md:inline-flex" />
-                        {/* hover:bg-brand répété volontairement : le variant "default" du Button pose déjà
-                            hover:bg-primary/80 (délavé au survol), qu'il faut annuler avant hover:brightness-90.
-                            h-11 (44px, seuil tactile) sous md, ré-alignée sur la taille d'origine (32px) à
-                            partir de md où l'espace ne manque plus. Libellé raccourci sous sm (< 640px) pour
-                            garantir qu'aucune largeur de police estimée ne fasse déborder le header à 320px. */}
-                        <Button size="sm" className="bg-brand hover:bg-brand hover:brightness-90 text-white h-11 md:h-8" asChild>
-                            <Link href="mailto:contact@tiqia.fr?subject=Demande%20de%20d%C3%A9mo">
-                                <span className="sm:hidden">{t.landing.nav.tryFreeShort}</span>
-                                <span className="hidden sm:inline">{t.landing.nav.tryFree}</span>
-                            </Link>
-                        </Button>
+                        {/* Langue : ici à partir de md, dans le tiroir en dessous, jamais les deux. */}
+                        <LocaleSwitch className="hidden md:flex" />
+                        {/* 44px sous md (seuil tactile), libellé court sous sm pour tenir à 320px. */}
+                        <Link href={DEMO_MAILTO} className={`${btnPrimary} h-11 md:h-9 px-4 text-[14px]`}>
+                            <span className="sm:hidden">{t.landing.nav.tryFreeShort}</span>
+                            <span className="hidden sm:inline">{t.landing.nav.tryFree}</span>
+                        </Link>
                         <button
                             type="button"
                             onClick={() => setMobileMenuOpen((v) => !v)}
                             aria-expanded={mobileMenuOpen}
                             aria-controls="mobile-menu"
                             aria-label={mobileMenuOpen ? t.landing.nav.closeMenu : t.landing.nav.openMenu}
-                            className="md:hidden inline-flex items-center justify-center h-11 w-11 rounded-md text-slate-600 hover:bg-slate-100 transition-colors"
+                            className={`md:hidden inline-flex items-center justify-center h-11 w-11 rounded-[8px] text-[var(--l-ink-2)] hover:bg-[var(--l-raised)] transition-colors duration-150 ${focusRing}`}
                         >
-                            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                            {mobileMenuOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
                         </button>
                     </div>
                 </div>
 
-                {/* Tiroir mobile : nav ancre + langue, rangés ici sous md pour que
-                    "Demander une démo" reste seul CTA visible et dominant dans le header compact. */}
                 {mobileMenuOpen && (
-                    <div id="mobile-menu" className="md:hidden border-t border-slate-100 bg-white px-6 py-4">
-                        <nav className="flex flex-col gap-1 text-sm text-slate-600">
-                            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="py-2 hover:text-brand transition-colors">{t.landing.nav.features}</a>
-                            <a href="#how" onClick={() => setMobileMenuOpen(false)} className="py-2 hover:text-brand transition-colors">{t.landing.nav.how}</a>
-                            <a href="#entreprises" onClick={() => setMobileMenuOpen(false)} className="py-2 hover:text-brand transition-colors">{t.landing.nav.entreprises}</a>
+                    <div id="mobile-menu" className="md:hidden border-t border-[var(--l-line)] bg-[var(--l-bg)] px-6 py-4">
+                        <nav className="flex flex-col text-[15px]">
+                            {anchors.map((a) => (
+                                <a key={a.href} href={a.href} onClick={() => setMobileMenuOpen(false)} className={`${navLink} py-2`}>{a.label}</a>
+                            ))}
                         </nav>
-                        <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
-                            <LanguageToggle />
+                        <div className="mt-3 pt-3 border-t border-[var(--l-line)]">
+                            <LocaleSwitch className="flex -ml-2" />
                         </div>
                     </div>
                 )}
             </header>
 
-            {/* ── Hero ── */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-brand/10 to-white pt-20 pb-24 px-6">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand/15 via-transparent to-transparent pointer-events-none" />
-                <div className="max-w-4xl mx-auto text-center relative">
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
-                        {t.landing.hero.titleStart}{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-dark to-brand">
-                            {t.landing.hero.titleHighlight}
-                        </span>
-                        <br />{t.landing.hero.titleEnd}
-                    </h1>
-                    <p className="text-xl text-anthracite/80 max-w-2xl mx-auto mb-10 leading-relaxed">
-                        {t.landing.hero.subtitle}
-                    </p>
-                    <div className="flex justify-center">
-                        <Button size="lg" className="bg-brand hover:bg-brand hover:brightness-90 text-white px-8 h-12 text-base" asChild>
-                            <Link href="mailto:contact@tiqia.fr?subject=Demande%20de%20d%C3%A9mo">
-                                {t.landing.hero.ctaPrimary}
-                                <ArrowRight className="ml-2 h-4 w-4" />
+            {/* Hero */}
+            <section className="px-6 md:px-8 pt-16 pb-16 lg:pt-24 lg:pb-24">
+                <div className="max-w-[1200px] mx-auto grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 lg:gap-16 items-center">
+                    <div className="l-rise">
+                        <h1 className="text-[40px] leading-[1.08] lg:text-[56px] lg:leading-[1.04] font-medium tracking-[-0.03em] text-[var(--l-ink-1)]">
+                            {h.title}
+                        </h1>
+                        <p className="mt-6 max-w-[36rem] text-[18px] leading-[28px] text-[var(--l-ink-2)]">
+                            {h.subtitle}
+                        </p>
+                        <div className="mt-10 flex flex-col sm:flex-row gap-3">
+                            <Link href={DEMO_MAILTO} className={`${btnPrimary} h-12 px-5 text-[15px]`}>
+                                {h.ctaPrimary}
                             </Link>
-                        </Button>
-                    </div>
-                </div>
-
-                {/* Preview card */}
-                <div className="max-w-2xl mx-auto mt-16 relative">
-                    <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-brand/15 overflow-hidden">
-                        <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-red-400" />
-                            <div className="w-3 h-3 rounded-full bg-amber-400" />
-                            <div className="w-3 h-3 rounded-full bg-emerald-400" />
-                            <span className="ml-2 text-xs text-slate-500 font-mono">{t.landing.hero.previewTitle}</span>
+                            <a href="#demo" className={`${btnSecondary} h-12 px-5 text-[15px]`}>
+                                {h.ctaSecondary}
+                            </a>
                         </div>
-                        <div className="p-6 space-y-4">
-                            <div className="flex justify-end">
-                                <div className="bg-brand text-white text-sm rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-xs">
-                                    {t.landing.hero.previewQuestion}
-                                </div>
+                    </div>
+
+                    {/* Aperçu produit : une réponse sourcée, puis le transfert au SAV */}
+                    <div className="l-rise [animation-delay:60ms]" aria-hidden="true">
+                        <div className="rounded-[16px] bg-[var(--l-card)] border border-[var(--l-line)] shadow-[0_8px_24px_rgba(10,24,50,0.06)] overflow-hidden">
+                            <div className="h-12 px-5 flex items-center justify-between border-b border-[var(--l-line)]">
+                                <span className="text-[13px] font-medium text-[var(--l-ink-1)]">{h.previewTitle}</span>
+                                <span className="l-mono text-[12px] text-[var(--l-ink-3)]">#T-{TICKET_ID}</span>
                             </div>
-                            <div className="flex items-start gap-3">
-                                <div className="w-7 h-7 rounded-full bg-brand/15 flex items-center justify-center flex-shrink-0">
-                                    <Zap className="h-3.5 w-3.5 text-brand" />
+                            <div className="p-6 space-y-4">
+                                <div className="flex justify-end">
+                                    <p className="max-w-[320px] rounded-[12px] bg-[var(--l-ink-1)] text-white text-[14px] leading-[22px] px-4 py-3">
+                                        {h.previewQuestion}
+                                    </p>
                                 </div>
-                                <div className="bg-slate-50 border border-slate-100 text-slate-700 text-sm rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-sm leading-relaxed">
-                                    {t.landing.hero.previewAnswer}
+                                <div className="flex items-start gap-3">
+                                    <div className="h-8 w-8 shrink-0 rounded-[8px] bg-[var(--l-raised)] flex items-center justify-center">
+                                        <Image src="/logo-T.png" alt="" width={16} height={16} className="h-4 w-auto" />
+                                    </div>
+                                    <div className="max-w-[420px]">
+                                        <p className="rounded-[12px] bg-[var(--l-bg)] border border-[var(--l-line)] text-[14px] leading-[22px] text-[var(--l-ink-1)] px-4 py-3">
+                                            {h.previewAnswer}
+                                        </p>
+                                        <p className="mt-2 flex items-center gap-2 text-brand">
+                                            <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                            <span className="l-mono text-[12px]">{h.previewSource}</span>
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex items-center gap-2 pt-1">
-                                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-xs text-slate-500">{t.landing.hero.previewActive}</span>
+                                <div className="flex justify-end">
+                                    <p className="max-w-[320px] rounded-[12px] bg-[var(--l-ink-1)] text-white text-[14px] leading-[22px] px-4 py-3">
+                                        {h.previewFollowUp}
+                                    </p>
+                                </div>
+
+                                {/* Le ticket transféré */}
+                                <div className="relative flex rounded-[12px] border border-[var(--l-line)] bg-[var(--l-card)]">
+                                    <div className="hidden sm:flex w-[92px] shrink-0 bg-[var(--l-raised)] rounded-l-[11px] px-4 py-4 flex-col gap-1">
+                                        <span className="text-[12px] text-[var(--l-ink-3)]">Ticket</span>
+                                        <span className="l-mono text-[14px] text-[var(--l-ink-1)]">#{TICKET_ID}</span>
+                                    </div>
+                                    <span className="hidden sm:block absolute left-[86px] -top-[7px] h-3 w-3 rounded-full bg-[var(--l-card)] border border-[var(--l-line)] [clip-path:inset(50%_0_0_0)]" />
+                                    <span className="hidden sm:block absolute left-[86px] -bottom-[7px] h-3 w-3 rounded-full bg-[var(--l-card)] border border-[var(--l-line)] [clip-path:inset(0_0_50%_0)]" />
+                                    <div className="flex-1 min-w-0 sm:border-l border-dashed border-[rgba(10,24,50,0.16)] px-5 py-4">
+                                        <div className="flex items-center justify-between gap-4">
+                                            <span className="text-[12px] text-[var(--l-ink-3)]">{h.handoffLabel}</span>
+                                            <span className="flex items-center gap-2 text-[12px] text-[var(--l-ink-2)]">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
+                                                {h.handoffStatus}
+                                            </span>
+                                        </div>
+                                        <div className="mt-3 flex items-center gap-3">
+                                            <span className="h-7 w-7 shrink-0 rounded-full bg-[var(--l-raised)] text-[11px] font-medium text-[var(--l-ink-2)] flex items-center justify-center">CM</span>
+                                            <div className="min-w-0">
+                                                <p className="text-[14px] font-medium text-[var(--l-ink-1)]">{h.handoffAgent}</p>
+                                                <p className="text-[13px] text-[var(--l-ink-2)]">{h.handoffReason}</p>
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 flex items-center gap-2 text-[var(--l-ink-3)]">
+                                            <Paperclip className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                            <span className="l-mono text-[12px]">{h.handoffContext}</span>
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* ── Démo vidéo ── */}
-            <section className="py-24 px-6">
-                <div className="max-w-3xl mx-auto text-center">
-                    <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                        {t.landing.demo.title}
-                    </h2>
-                    <p className="text-anthracite/80 text-lg mb-10">
-                        {t.landing.demo.subtitle}
-                    </p>
-                    <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-brand/15 overflow-hidden">
+            {/* Démo vidéo */}
+            <section id="demo" className="px-6 md:px-8 pb-20 lg:pb-28 scroll-mt-20">
+                <div className="max-w-[1200px] mx-auto">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-t border-[var(--l-line)] pt-8">
+                        <h2 className="text-[20px] leading-[28px] font-medium">{t.landing.demo.title}</h2>
+                        <p className="text-[14px] text-[var(--l-ink-3)]">{t.landing.demo.subtitle}</p>
+                    </div>
+                    <div className="mt-6 rounded-[16px] border border-[var(--l-line)] bg-[var(--l-ink-1)] overflow-hidden">
                         <video
-                            className="w-full aspect-video"
+                            className="block w-full aspect-video"
                             controls
                             preload="none"
                             poster="/tiqia-vsl-poster.jpg"
@@ -177,128 +225,106 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            {/* ── Stats ── */}
-            <section className="border-y border-slate-100 bg-slate-50/50 py-12 px-6">
-                <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                    {t.landing.stats.map((stat) => (
-                        <div key={stat.label}>
-                            <div className="text-3xl font-extrabold text-brand mb-1">{stat.value}</div>
-                            <div className="text-sm text-anthracite/80">{stat.label}</div>
+            {/* Faits */}
+            <section className="px-6 md:px-8 pb-20 lg:pb-28">
+                <dl className="max-w-[1200px] mx-auto pt-8 border-t border-[var(--l-line)] grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6">
+                    {t.landing.facts.map((f) => (
+                        <div key={f.label}>
+                            <dt className="text-[20px] leading-[28px] font-medium text-[var(--l-ink-1)]">{f.value}</dt>
+                            <dd className="mt-1 text-[13px] leading-[20px] text-[var(--l-ink-3)]">{f.label}</dd>
                         </div>
                     ))}
-                </div>
+                </dl>
             </section>
 
-            {/* ── Features ── */}
-            <section id="features" className="py-24 px-6">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                            {t.landing.features.title}
-                        </h2>
-                        <p className="text-anthracite/80 text-lg max-w-2xl mx-auto">
-                            {t.landing.features.subtitle}
-                        </p>
+            {/* Fonctionnalités */}
+            <section id="features" className="px-6 md:px-8 py-20 lg:py-28 bg-[var(--l-card)] border-y border-[var(--l-line)] scroll-mt-16">
+                <div className="max-w-[1200px] mx-auto grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-12 lg:gap-16">
+                    <div className="lg:sticky lg:top-24 lg:self-start">
+                        <h2 className="text-[28px] leading-[1.15] lg:text-[32px] font-medium tracking-[-0.02em]">{t.landing.features.title}</h2>
+                        <p className="mt-4 text-[16px] leading-[26px] text-[var(--l-ink-2)]">{t.landing.features.subtitle}</p>
                     </div>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {t.landing.features.items.map((f, i) => (
-                            <div key={f.title} className="rounded-2xl border border-slate-100 bg-white p-6 hover:shadow-md hover:border-slate-200 transition-all">
-                                <div className={`w-10 h-10 rounded-xl ${FEATURE_BG[i]} flex items-center justify-center mb-4`}>
-                                    {FEATURE_ICONS[i]}
+                    <div className="grid sm:grid-cols-2 gap-x-12 gap-y-10">
+                        {t.landing.features.items.map((f, i) => {
+                            const Icon = FEATURE_ICONS[i]
+                            return (
+                                <div key={f.title} className="border-t border-[var(--l-line)] pt-6">
+                                    <Icon {...ICON} />
+                                    <h3 className="mt-4 text-[15px] leading-[22px] font-medium">{f.title}</h3>
+                                    <p className="mt-2 text-[14px] leading-[22px] text-[var(--l-ink-2)]">{f.desc}</p>
                                 </div>
-                                <h3 className="font-semibold text-slate-900 mb-2">{f.title}</h3>
-                                <p className="text-sm text-anthracite/80 leading-relaxed">{f.desc}</p>
-                            </div>
-                        ))}
+                            )
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* ── How it works ── */}
-            <section id="how" className="py-24 px-6 bg-slate-50/50 border-y border-slate-100">
-                <div className="max-w-4xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                            {t.landing.how.title}
-                        </h2>
-                        <p className="text-anthracite/80 text-lg">{t.landing.how.subtitle}</p>
-                    </div>
-                    <div className="grid md:grid-cols-3 gap-8">
-                        {t.landing.how.steps.map((s, i) => (
-                            <div key={s.title} className="text-center">
-                                <div className={`w-14 h-14 rounded-2xl border ${STEP_COLORS[i]} flex items-center justify-center mx-auto mb-5 text-xl font-extrabold`}>
-                                    {String(i + 1).padStart(2, "0")}
+            {/* Comment ça marche */}
+            <section id="how" className="px-6 md:px-8 py-20 lg:py-28 scroll-mt-16">
+                <div className="max-w-[1200px] mx-auto">
+                    <h2 className="text-[28px] leading-[1.15] lg:text-[32px] font-medium tracking-[-0.02em]">{t.landing.how.title}</h2>
+                    <p className="mt-4 text-[16px] leading-[26px] text-[var(--l-ink-2)]">{t.landing.how.subtitle}</p>
+                    <ol className="mt-12 grid md:grid-cols-3 gap-10 md:gap-8">
+                        {t.landing.how.steps.map((s, i, all) => (
+                            <li key={s.title}>
+                                <div className="flex items-center gap-3">
+                                    <span className="l-mono text-[12px] text-[var(--l-ink-3)]">{String(i + 1).padStart(2, "0")}</span>
+                                    {i < all.length - 1 && <span className="hidden md:block flex-1 h-px bg-[var(--l-line)]" />}
                                 </div>
-                                <h3 className="font-semibold text-slate-900 mb-2">{s.title}</h3>
-                                <p className="text-sm text-anthracite/80 leading-relaxed">{s.desc}</p>
-                            </div>
+                                <h3 className="mt-4 text-[16px] leading-[24px] font-medium">{s.title}</h3>
+                                <p className="mt-2 max-w-[22rem] text-[14px] leading-[22px] text-[var(--l-ink-2)]">{s.desc}</p>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 </div>
             </section>
 
-            {/* ── Entreprises ── */}
-            <section id="entreprises" className="py-24 px-6 bg-slate-50/50 border-y border-slate-100">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-16">
-                        <span className="inline-flex items-center gap-2 text-xs font-semibold text-brand bg-brand/10 border border-brand/20 px-3 py-1.5 rounded-full mb-6">
-                            <Building2 className="h-3 w-3" />
-                            {t.landing.enterprise.badge}
-                        </span>
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                            {t.landing.enterprise.title}
-                        </h2>
-                        <p className="text-anthracite/80 text-lg max-w-2xl mx-auto">
-                            {t.landing.enterprise.subtitle}
-                        </p>
-                    </div>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {t.landing.enterprise.items.map((f, i) => (
-                            <div key={f.title} className="rounded-2xl border border-slate-100 bg-white p-6 hover:shadow-md hover:border-slate-200 transition-all">
-                                <div className={`w-10 h-10 rounded-xl ${ENTERPRISE_BG[i]} flex items-center justify-center mb-4`}>
-                                    {ENTERPRISE_ICONS[i]}
+            {/* Entreprises */}
+            <section id="entreprises" className="px-6 md:px-8 pb-20 lg:pb-28 scroll-mt-16">
+                <div className="max-w-[1200px] mx-auto">
+                    <h2 className="text-[28px] leading-[1.15] lg:text-[32px] font-medium tracking-[-0.02em]">{t.landing.enterprise.title}</h2>
+                    <p className="mt-4 text-[16px] leading-[26px] text-[var(--l-ink-2)]">{t.landing.enterprise.subtitle}</p>
+                    <div className="mt-12 grid md:grid-cols-3 rounded-[16px] border border-[var(--l-line)] bg-[var(--l-card)] divide-y md:divide-y-0 md:divide-x divide-[var(--l-line)]">
+                        {t.landing.enterprise.items.map((f, i) => {
+                            const Icon = ENTERPRISE_ICONS[i]
+                            return (
+                                <div key={f.title} className="p-8">
+                                    <Icon {...ICON} />
+                                    <h3 className="mt-4 text-[15px] leading-[22px] font-medium">{f.title}</h3>
+                                    <p className="mt-2 text-[14px] leading-[22px] text-[var(--l-ink-2)]">{f.desc}</p>
                                 </div>
-                                <h3 className="font-semibold text-slate-900 mb-2">{f.title}</h3>
-                                <p className="text-sm text-anthracite/80 leading-relaxed">{f.desc}</p>
-                            </div>
-                        ))}
+                            )
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* ── CTA final ── */}
-            <section className="py-24 px-6 bg-gradient-to-br from-brand-dark to-brand">
-                <div className="max-w-2xl mx-auto text-center">
-                    <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                        {t.landing.cta.title}
-                    </h2>
-                    <p className="text-white/80 mb-8 text-lg">
-                        {t.landing.cta.subtitle}
-                    </p>
-                    <div className="flex justify-center">
-                        <Button size="lg" className="bg-white text-brand hover:bg-brand/10 h-12 px-8 text-base font-semibold" asChild>
-                            <Link href="mailto:contact@tiqia.fr?subject=Demande%20de%20d%C3%A9mo">
-                                {t.landing.cta.primary}
-                                <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                        </Button>
+            {/* Appel final */}
+            <section className="px-6 md:px-8 pb-20 lg:pb-28">
+                <div className="max-w-[1200px] mx-auto rounded-[20px] bg-[var(--l-ink-1)] px-8 py-12 md:px-12 md:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div className="max-w-[40rem]">
+                        <h2 className="text-[28px] leading-[1.15] lg:text-[32px] font-medium tracking-[-0.02em] text-[#eef0f5]">{t.landing.cta.title}</h2>
+                        <p className="mt-4 text-[16px] leading-[26px] text-[#a3a9b8]">{t.landing.cta.subtitle}</p>
                     </div>
+                    <Link href={DEMO_MAILTO} className={`${btnBase} shrink-0 self-start lg:self-auto h-12 px-5 text-[15px] bg-[#eef0f5] text-[var(--l-ink-1)] hover:bg-white focus-visible:ring-offset-[var(--l-ink-1)]`}>
+                        {t.landing.cta.primary}
+                    </Link>
                 </div>
             </section>
 
-            {/* ── Footer ── */}
-            <footer className="border-t border-slate-100 py-8 px-6 bg-white">
-                <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-2 text-slate-600">
-                        <Link href="/" className="flex items-center">
-                            <Image src="/logo-Tiqia-noir.png" alt={BRAND_NAME} width={58} height={24} className="h-6 w-auto" />
+            {/* Pied de page */}
+            <footer className="mt-auto border-t border-[var(--l-line)] px-6 md:px-8 py-8">
+                <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 text-[13px] text-[var(--l-ink-3)]">
+                    <div className="flex items-center gap-4">
+                        <Link href="/" className={`rounded-[6px] ${focusRing}`}>
+                            <Image src="/logo-Tiqia-noir.png" alt={BRAND_NAME} width={58} height={24} className="h-5 w-auto" />
                         </Link>
-                        <span className="text-slate-500 text-sm ml-2">{t.landing.footer.tagline}</span>
+                        <span>{t.landing.footer.tagline}</span>
                     </div>
-                    <nav className="flex items-center gap-4 text-xs text-slate-500">
-                        <Link href="/mentions-legales" className="hover:text-slate-600 hover:underline">{t.landing.footer.legal}</Link>
-                        <Link href="/politique-confidentialite" className="hover:text-slate-600 hover:underline">{t.landing.footer.privacy}</Link>
-                        <Link href="/cgv" className="hover:text-slate-600 hover:underline">{t.landing.footer.cgv}</Link>
+                    <nav className="flex items-center gap-4">
+                        <Link href="/mentions-legales" className={navLink}>{t.landing.footer.legal}</Link>
+                        <Link href="/politique-confidentialite" className={navLink}>{t.landing.footer.privacy}</Link>
+                        <Link href="/cgv" className={navLink}>{t.landing.footer.cgv}</Link>
                     </nav>
                 </div>
             </footer>
