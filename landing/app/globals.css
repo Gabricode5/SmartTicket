@@ -70,3 +70,35 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Page d'accueil (2026-11-28) : rampe "encre" teintée vers le marine de marque,
+   un seul accent (--brand), IBM Plex. Portée limitée à .landing (les pages légales
+   gardent leur style). */
+.landing {
+  --l-bg: #f5f7fa;
+  --l-card: #ffffff;
+  --l-raised: #eceff4;
+  --l-line: rgba(10, 24, 50, 0.08);
+  --l-ink-1: #0a1832;
+  --l-ink-2: #4b5565;
+  --l-ink-3: #6b7487;
+  --l-brand-hover: #1a43cc;
+  --l-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  background: var(--l-bg);
+  color: var(--l-ink-1);
+}
+.landing .l-mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.landing .l-rise {
+  animation: l-rise 420ms var(--l-ease) both;
+}
+@keyframes l-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .l-rise { animation: none; }
+}
